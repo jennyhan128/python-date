@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="zh-TW" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Python AI 與大數據分析實務指南</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Noto Sans TC', sans-serif; }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 40vh;
+            max-height: 350px;
+        }
+        @media (min-width: 768px) {
+            .chart-container { height: 350px; }
+        }
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        .tab-btn.active {
+            background-color: #0d9488;
+            color: white;
+            border-color: #0d9488;
+        }
+        .workflow-step.active {
+            border-color: #0d9488;
+            background-color: #f0fdfa;
+            transform: translateX(8px);
+        }
+    </style>
+</head>
+<body class="bg-stone-50 text-stone-800 antialiased selection:bg-teal-200 selection:text-teal-900">
+
+    <!-- Chosen Palette: Warm Neutrals with Teal and Orange Accents (Stone-50 bg, Stone-800 text, Teal-600 main accent, Orange-500 secondary) -->
+    <!-- Application Structure Plan: The SPA is structured as an interactive dashboard/guide. It uses a top fixed navigation for easy jumping. The content is divided into 4 main logical sections: 1. Core Ecosystem (Interactive filterable grid to handle the list of tools), 2. Modeling Workflow (Interactive vertical stepper to show the linear process without overwhelming text), 3. Educational Applications (Hover-interaction cards for use cases), 4. Future Trends & Resources (Chart.js visualization for trends impact + list for resources). This structure transforms a static list/text report into an exploratory, task-oriented learning experience. -->
+    <!-- Visualization & Content Choices: 1. Ecosystem Tools -> Inform/Organize -> Interactive Filterable Grid -> Users can filter by category to focus on specific domains. 2. Modeling Flow -> Process/Organize -> Interactive Stepper -> Users click steps to reveal details, reinforcing the sequential nature of ML. 3. Educational Cases -> Inform -> Interactive Cards -> Clear grouping. 4. Tech Trends -> Compare/Inform -> Polar Area Chart (Chart.js Canvas) -> Visually represents the conceptual impact/focus of 2025-2026 trends, making abstract text more engaging. NO SVG/Mermaid used. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <nav class="fixed top-0 w-full z-50 glass-panel shadow-sm transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <div class="flex-shrink-0 flex items-center gap-2 text-teal-700 font-bold text-xl">
+                    <span>🐍</span> Python AI & Big Data
+                </div>
+                <div class="hidden md:flex space-x-8">
+                    <a href="#ecosystem" class="text-stone-600 hover:text-teal-600 transition-colors font-medium">核心生態系</a>
+                    <a href="#workflow" class="text-stone-600 hover:text-teal-600 transition-colors font-medium">建模流程</a>
+                    <a href="#applications" class="text-stone-600 hover:text-teal-600 transition-colors font-medium">教育應用</a>
+                    <a href="#trends" class="text-stone-600 hover:text-teal-600 transition-colors font-medium">趨勢與資源</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="pt-24 pb-16">
+        <header class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center mb-16">
+            <div class="inline-block px-4 py-1 rounded-full bg-teal-100 text-teal-800 text-sm font-semibold tracking-wide mb-4">實務應用指南</div>
+            <h1 class="text-4xl md:text-5xl font-extrabold text-stone-900 tracking-tight mb-6">Python AI 與大數據分析</h1>
+            <p class="text-xl text-stone-600 leading-relaxed max-w-2xl mx-auto">
+                在數據驅動的時代，Python 不僅是一門程式語言，更是一套完整的解決方案。探索如何從雜亂無章的原始資料中，淬鍊出具有預測能力的智慧模型。
+            </p>
+        </header>
+
+        <section id="ecosystem" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-24 scroll-mt-28">
+            <div class="mb-10 text-center md:text-left">
+                <h2 class="text-3xl font-bold text-stone-900 mb-4 flex items-center justify-center md:justify-start gap-3">
+                    <span class="text-2xl">🧰</span> 核心工具生態系
+                </h2>
+                <p class="text-stone-600 max-w-3xl">
+                    本區塊展示了 AI 與大數據分析中最關鍵的函式庫。透過下方的分類標籤，您可以互動式地篩選並探索 Python 生態系中各個工具的核心功能與應用場景。了解這些工具是建立數據分析能力的基礎。
+                </p>
+            </div>
+
+            <div class="flex flex-wrap justify-center md:justify-start gap-2 mb-8" id="filter-container">
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="tools-grid">
+            </div>
+        </section>
+
+        <section id="workflow" class="bg-white py-20 mb-24 border-y border-stone-200 scroll-mt-20">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="mb-12 text-center md:text-left">
+                    <h2 class="text-3xl font-bold text-stone-900 mb-4 flex items-center justify-center md:justify-start gap-3">
+                        <span class="text-2xl">⚙️</span> 標準數據分析與 AI 建模流程
+                    </h2>
+                    <p class="text-stone-600 max-w-3xl">
+                        一個完整的 AI 應用專案具有嚴謹的生命週期。點擊左側的各個流程節點，即可在右側查看該階段的詳細執行內容與技術關鍵。這種結構化的探索能幫助您釐清從資料到模型的轉換過程。
+                    </p>
+                </div>
+
+                <div class="flex flex-col lg:flex-row gap-12">
+                    <div class="lg:w-1/3 flex flex-col gap-3 relative" id="workflow-steps">
+                        <div class="absolute left-4 top-4 bottom-4 w-0.5 bg-stone-200 z-0 hidden lg:block"></div>
+                    </div>
+                    
+                    <div class="lg:w-2/3">
+                        <div class="glass-panel p-8 rounded-2xl shadow-lg h-full border border-stone-100 transition-all" id="workflow-detail">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="applications" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-24 scroll-mt-28">
+            <div class="mb-10 text-center">
+                <h2 class="text-3xl font-bold text-stone-900 mb-4 flex items-center justify-center gap-3">
+                    <span class="text-2xl">🎓</span> 教育與新興科技應用案例
+                </h2>
+                <p class="text-stone-600 max-w-3xl mx-auto">
+                    AI 與大數據正為教育領域帶來革命性的改變。以下卡片展示了實際的應用情境，滑鼠懸停即可探索各個系統背後運作的技術與帶來的效益，了解資料如何轉化為教育洞察。
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="bg-white rounded-2xl p-8 shadow-sm hover:shadow-xl transition-shadow duration-300 border border-stone-100 group cursor-default">
+                    <div class="text-4xl mb-4 transform group-hover:scale-110 transition-transform origin-left">🧭</div>
+                    <h3 class="text-xl font-bold text-stone-900 mb-3 group-hover:text-teal-600 transition-colors">個性化學習路徑預測</h3>
+                    <p class="text-stone-600 mb-4 text-sm leading-relaxed">
+                        透過分析學生的學習歷程數據（如作業提交時間、線上測驗成績、學習影片觀看行為），預測學生可能的學習斷點。
+                    </p>
+                    <div class="pt-4 border-t border-stone-100">
+                        <span class="text-xs font-semibold text-teal-800 bg-teal-50 px-2 py-1 rounded">技術核心</span>
+                        <p class="text-sm font-medium text-stone-700 mt-2">隨機森林 (Random Forest) 或 長短期記憶神經網路 (LSTM)</p>
+                        <p class="text-xs text-stone-500 mt-1">應用：自動推薦補充教材</p>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl p-8 shadow-sm hover:shadow-xl transition-shadow duration-300 border border-stone-100 group cursor-default">
+                    <div class="text-4xl mb-4 transform group-hover:scale-110 transition-transform origin-left">⚠️</div>
+                    <h3 class="text-xl font-bold text-stone-900 mb-3 group-hover:text-orange-500 transition-colors">學生流失預警系統</h3>
+                    <p class="text-stone-600 mb-4 text-sm leading-relaxed">
+                        在高等教育或線上課程中，持續分析學生的登入頻率與系統參與度，及早發現學習意願低落的跡象。
+                    </p>
+                    <div class="pt-4 border-t border-stone-100">
+                        <span class="text-xs font-semibold text-orange-800 bg-orange-50 px-2 py-1 rounded">技術核心</span>
+                        <p class="text-sm font-medium text-stone-700 mt-2">特徵比對與行為模式辨識</p>
+                        <p class="text-xs text-stone-500 mt-1">應用：即時發送提醒給導師進行心理輔導或介入干預</p>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl p-8 shadow-sm hover:shadow-xl transition-shadow duration-300 border border-stone-100 group cursor-default">
+                    <div class="text-4xl mb-4 transform group-hover:scale-110 transition-transform origin-left">📝</div>
+                    <h3 class="text-xl font-bold text-stone-900 mb-3 group-hover:text-blue-600 transition-colors">自動化作業批改與回饋</h3>
+                    <p class="text-stone-600 mb-4 text-sm leading-relaxed">
+                        針對學生的申論題或程式碼作業進行自動化的初步評分，大幅減輕教學者的負擔。
+                    </p>
+                    <div class="pt-4 border-t border-stone-100">
+                        <span class="text-xs font-semibold text-blue-800 bg-blue-50 px-2 py-1 rounded">技術核心</span>
+                        <p class="text-sm font-medium text-stone-700 mt-2">自然語言處理 (NLP)、BERT 或 GPT 衍生模型</p>
+                        <p class="text-xs text-stone-500 mt-1">應用：提供語法修正與邏輯改進建議</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="trends" class="bg-stone-900 text-stone-50 py-20 scroll-mt-20">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                    
+                    <div>
+                        <h2 class="text-3xl font-bold mb-4 flex items-center gap-3">
+                            <span class="text-2xl">🚀</span> 2025-2026 技術趨勢
+                        </h2>
+                        <p class="text-stone-400 mb-8 leading-relaxed">
+                            右側圖表量化展示了未來兩年 AI 技術趨勢的概念影響力與企業採用焦點。這些趨勢正在重新定義資料分析的邊界與應用場景。
+                        </p>
+
+                        <ul class="space-y-6">
+                            <li class="bg-stone-800/50 p-5 rounded-xl border border-stone-700">
+                                <div class="flex items-center gap-3 mb-2">
+                                    <div class="w-3 h-3 rounded-full" style="background-color: #0ea5e9;"></div>
+                                    <h4 class="text-lg font-bold text-white">AutoML 的普及化</h4>
+                                </div>
+                                <p class="text-stone-300 text-sm">工具如 <code class="bg-stone-700 px-1 py-0.5 rounded text-teal-300">PyCaret</code> 或 <code class="bg-stone-700 px-1 py-0.5 rounded text-teal-300">Auto-Sklearn</code> 讓非技術背景的人員也能自動完成模型選擇與訓練。</p>
+                            </li>
+                            <li class="bg-stone-800/50 p-5 rounded-xl border border-stone-700">
+                                <div class="flex items-center gap-3 mb-2">
+                                    <div class="w-3 h-3 rounded-full" style="background-color: #f59e0b;"></div>
+                                    <h4 class="text-lg font-bold text-white">合成數據 (Synthetic Data)</h4>
+                                </div>
+                                <p class="text-stone-300 text-sm">在隱私受限的領域（如醫療或金融），利用 GANs 或擴散模型生成模擬數據來訓練 AI。</p>
+                            </li>
+                            <li class="bg-stone-800/50 p-5 rounded-xl border border-stone-700">
+                                <div class="flex items-center gap-3 mb-2">
+                                    <div class="w-3 h-3 rounded-full" style="background-color: #10b981;"></div>
+                                    <h4 class="text-lg font-bold text-white">檢索增強生成 (RAG)</h4>
+                                </div>
+                                <p class="text-stone-300 text-sm">企業結合自有大數據知識庫與 LLM，透過向量資料庫提供精準問答服務，不再只依賴通用模型。</p>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="w-full flex justify-center items-center">
+                        <div class="chart-container">
+                            <canvas id="trendsChart"></canvas>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="mt-20 pt-10 border-t border-stone-800">
+                    <h3 class="text-2xl font-bold mb-6 text-center">📚 學習資源推薦</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-center">
+                        <a href="https://www.coursera.org/learn/python-for-applied-data-science-ai" target="_blank" rel="noopener noreferrer" class="block p-6 bg-stone-800 rounded-xl hover:bg-teal-900/40 transition-colors border border-stone-700 hover:border-teal-500/50">
+                            <h4 class="font-bold text-lg mb-2 text-teal-400">Coursera</h4>
+                            <p class="text-sm text-stone-400">Python for Data Science, AI & Development (IBM 提供) - 學術平台首選</p>
+                        </a>
+                        <a href="https://www.kaggle.com/" target="_blank" rel="noopener noreferrer" class="block p-6 bg-stone-800 rounded-xl hover:bg-teal-900/40 transition-colors border border-stone-700 hover:border-teal-500/50">
+                            <h4 class="font-bold text-lg mb-2 text-teal-400">Kaggle</h4>
+                            <p class="text-sm text-stone-400">提供豐富資料集與全球競賽，練習數據分析的最佳實戰社群</p>
+                        </a>
+                        <a href="https://pytorch.org/tutorials/" target="_blank" rel="noopener noreferrer" class="block p-6 bg-stone-800 rounded-xl hover:bg-teal-900/40 transition-colors border border-stone-700 hover:border-teal-500/50">
+                            <h4 class="font-bold text-lg mb-2 text-teal-400">PyTorch 官方教學</h4>
+                            <p class="text-sm text-stone-400">適合深入研究人工神經網路的進階開發資源</p>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="bg-stone-950 text-stone-500 py-8 text-center text-sm">
+        <p>基於提供的 Source Report 轉換。僅供互動展示與學習使用。</p>
+    </footer>
+
+    <script>
+        const toolsData = [
+            { id: 'pandas', category: 'data', name: 'Pandas', icon: '📊', desc: '結構化數據分析（DataFrame），處理 CSV、Excel 與 SQL 資料。' },
+            { id: 'numpy', category: 'data', name: 'NumPy', icon: '🔢', desc: '高效能多維陣列運算，是所有科學計算的基礎。' },
+            { id: 'matplotlib', category: 'viz', name: 'Matplotlib / Seaborn', icon: '📈', desc: '靜態圖表繪製；Seaborn 提供更美觀的統計圖形介面。' },
+            { id: 'plotly', category: 'viz', name: 'Plotly', icon: '✨', desc: '互動式圖表，適合製作戰情室儀表板。' },
+            { id: 'sklearn', category: 'ml', name: 'Scikit-learn', icon: '🤖', desc: '提供分類、回歸、分群等經典演算法，特徵工程的首選。' },
+            { id: 'xgboost', category: 'ml', name: 'XGBoost / LightGBM', icon: '⚡', desc: '高效能梯度提升樹，常用於金融風險預測與競賽。' },
+            { id: 'pytorch', category: 'dl', name: 'PyTorch / TensorFlow', icon: '🧠', desc: '神經網路架構開發，應用於影像辨識與自然語言處理。' },
+            { id: 'keras', category: 'dl', name: 'Keras', icon: '🧱', desc: '高階 API，能快速原型化深度學習模型。' },
+            { id: 'pyspark', category: 'bigdata', name: 'PySpark', icon: '🌐', desc: '處理 PB 等級的大規模資料流，支援分散式運算。' },
+            { id: 'dask', category: 'bigdata', name: 'Dask', icon: '并行', desc: '在單機或集群上並行化處理大於記憶體的資料集。' },
+            { id: 'langchain', category: 'genai', name: 'LangChain', icon: '💬', desc: '建立大語言模型（LLM）驅動的應用程序（如 RAG 系統）。' },
+        ];
+
+        const categories = [
+            { id: 'all', label: '全部工具' },
+            { id: 'data', label: '數據處理與計算' },
+            { id: 'viz', label: '資料視覺化' },
+            { id: 'ml', label: '機器學習 (ML)' },
+            { id: 'dl', label: '深度學習 (DL)' },
+            { id: 'bigdata', label: '大數據與分散式' },
+            { id: 'genai', label: '生成式 AI' }
+        ];
+
+        const workflowData = [
+            {
+                title: '目標定義與數據採集',
+                icon: '🎯',
+                points: [
+                    '明確解決的商業或研究問題。',
+                    '使用 <code>Requests</code> 或 <code>BeautifulSoup</code> 進行網頁爬蟲。',
+                    '透過 <code>SQLAlchemy</code> 連接資料庫庫獲取資料。'
+                ]
+            },
+            {
+                title: '數據清洗與預處理',
+                icon: '🧹',
+                points: [
+                    '處理缺失值、異常值與重複資料。',
+                    '進行特徵縮放（Scaling）確保數值一致性。',
+                    '執行標籤編碼（Encoding），確保模型能正確讀取類別特徵。'
+                ]
+            },
+            {
+                title: '探索性數據分析 (EDA)',
+                icon: '🔍',
+                points: [
+                    '利用描述性統計量觀測資料分佈狀態。',
+                    '繪製熱圖（Heatmap）深入分析變數間的相關性。'
+                ]
+            },
+            {
+                title: '模型訓練與參數調校',
+                icon: '🛠️',
+                points: [
+                    '將資料劃分為訓練集與測試集。',
+                    '利用 <code>GridSearchCV</code> 進行超參數優化，提升模型的準確度或召回率。'
+                ]
+            },
+            {
+                title: '模型評估與部署',
+                icon: '🚀',
+                points: [
+                    '使用混淆矩陣、AUC-ROC 曲線評估模型效能。',
+                    '透過 <code>FastAPI</code> 或 <code>Flask</code> 將模型封裝成 API，供前端或 App 調用。'
+                ]
+            }
+        ];
+
+        function initEcosystem() {
+            const filterContainer = document.getElementById('filter-container');
+            const toolsGrid = document.getElementById('tools-grid');
+
+            categories.forEach(cat => {
+                const btn = document.createElement('button');
+                btn.className = `tab-btn px-4 py-2 rounded-full border border-stone-300 text-sm font-medium transition-colors ${cat.id === 'all' ? 'active' : 'text-stone-600 hover:bg-stone-100'}`;
+                btn.innerText = cat.label;
+                btn.onclick = () => filterTools(cat.id, btn);
+                filterContainer.appendChild(btn);
+            });
+
+            renderTools('all');
+        }
+
+        function filterTools(categoryId, clickedBtn) {
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active', 'bg-teal-600', 'text-white', 'border-teal-600');
+                btn.classList.add('text-stone-600', 'hover:bg-stone-100');
+            });
+            clickedBtn.classList.remove('text-stone-600', 'hover:bg-stone-100');
+            clickedBtn.classList.add('active');
+
+            renderTools(categoryId);
+        }
+
+        function renderTools(categoryId) {
+            const grid = document.getElementById('tools-grid');
+            grid.innerHTML = '';
+            
+            const filtered = categoryId === 'all' ? toolsData : toolsData.filter(t => t.category === categoryId);
+            
+            filtered.forEach(tool => {
+                const card = document.createElement('div');
+                card.className = 'bg-white p-6 rounded-xl shadow-sm border border-stone-200 hover:shadow-md transition-shadow flex flex-col h-full';
+                card.innerHTML = `
+                    <div class="flex items-center gap-3 mb-3">
+                        <div class="text-2xl">${tool.icon}</div>
+                        <h3 class="font-bold text-lg text-stone-900">${tool.name}</h3>
+                    </div>
+                    <p class="text-stone-600 text-sm leading-relaxed flex-grow">${tool.desc}</p>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function initWorkflow() {
+            const stepsContainer = document.getElementById('workflow-steps');
+            
+            workflowData.forEach((step, index) => {
+                const stepEl = document.createElement('div');
+                stepEl.className = `workflow-step p-4 rounded-xl border-2 border-transparent cursor-pointer transition-all z-10 flex items-center gap-4 bg-white/50 hover:bg-stone-100`;
+                if(index === 0) stepEl.classList.add('active');
+                
+                stepEl.innerHTML = `
+                    <div class="flex-shrink-0 w-10 h-10 rounded-full bg-stone-100 text-stone-600 flex items-center justify-center font-bold border border-stone-300 shadow-sm">${index + 1}</div>
+                    <h4 class="font-bold text-stone-800">${step.title}</h4>
+                `;
+                stepEl.onclick = () => selectWorkflowStep(index, stepEl);
+                stepsContainer.appendChild(stepEl);
+            });
+
+            renderWorkflowDetail(0);
+        }
+
+        function selectWorkflowStep(index, element) {
+            document.querySelectorAll('.workflow-step').forEach(el => {
+                el.classList.remove('active');
+                el.querySelector('div').classList.replace('bg-teal-600', 'bg-stone-100');
+                el.querySelector('div').classList.replace('text-white', 'text-stone-600');
+            });
+            
+            element.classList.add('active');
+            element.querySelector('div').classList.replace('bg-stone-100', 'bg-teal-600');
+            element.querySelector('div').classList.replace('text-stone-600', 'text-white');
+            
+            renderWorkflowDetail(index);
+        }
+
+        function renderWorkflowDetail(index) {
+            const detailContainer = document.getElementById('workflow-detail');
+            const data = workflowData[index];
+            
+            let pointsHtml = data.points.map(p => `<li class="flex gap-3 mb-4"><span class="text-teal-600 mt-1">✓</span> <span class="text-stone-700 leading-relaxed">${p}</span></li>`).join('');
+            
+            detailContainer.style.opacity = '0';
+            setTimeout(() => {
+                detailContainer.innerHTML = `
+                    <div class="flex items-center gap-4 mb-6 pb-4 border-b border-stone-200">
+                        <span class="text-5xl">${data.icon}</span>
+                        <div>
+                            <span class="text-sm font-bold text-teal-600 tracking-wider">STEP ${index + 1}</span>
+                            <h3 class="text-2xl font-bold text-stone-900">${data.title}</h3>
+                        </div>
+                    </div>
+                    <ul class="text-lg">
+                        ${pointsHtml}
+                    </ul>
+                `;
+                detailContainer.style.opacity = '1';
+            }, 150);
+        }
+
+        function initCharts() {
+            const ctx = document.getElementById('trendsChart').getContext('2d');
+            
+            new Chart(ctx, {
+                type: 'polarArea',
+                data: {
+                    labels: ['AutoML 普及化', '合成數據 (Synthetic Data)', '檢索增強生成 (RAG)'],
+                    datasets: [{
+                        label: '概念影響力預估',
+                        data: [85, 75, 95],
+                        backgroundColor: [
+                            'rgba(14, 165, 233, 0.7)', 
+                            'rgba(245, 158, 11, 0.7)',  
+                            'rgba(16, 185, 129, 0.7)'   
+                        ],
+                        borderColor: '#1c1917',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        r: {
+                            ticks: { display: false },
+                            grid: { color: 'rgba(255, 255, 255, 0.1)' }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: { color: '#e7e5e4', padding: 20, font: { family: "'Noto Sans TC', sans-serif" } }
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(28, 25, 23, 0.9)',
+                            titleFont: { family: "'Noto Sans TC', sans-serif" },
+                            bodyFont: { family: "'Noto Sans TC', sans-serif" },
+                            callbacks: {
+                                label: function(context) {
+                                    let label = context.label || '';
+                                    if (label) { label += ': '; }
+                                    if (context.parsed.r !== null) { label += '影響力指數 ' + context.parsed.r; }
+                                    return label;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            initEcosystem();
+            initWorkflow();
+            initCharts();
+            
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    document.querySelector(this.getAttribute('href')).scrollIntoView({
+                        behavior: 'smooth'
+                    });
+                });
+            });
+        });
+    </script>
+</body>
+</html>
